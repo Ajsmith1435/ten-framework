@@ -1,0 +1,152 @@
+{
+  "type": "extension",
+  "name": "sprag_turn_detection_python",
+  "version": "0.1.0",
+  "display_name": {
+    "locales": {
+      "en-US": {
+        "content": "Sprag Turn Detection Python Extension"
+      }
+    }
+  },
+  "description": {
+    "locales": {
+      "en-US": {
+        "content": "End-of-turn detection from the caller's audio with Sprag Turns"
+      }
+    }
+  },
+  "tags": ["python", "sprag", "turn-detection"],
+  "dependencies": [
+    {
+      "type": "system",
+      "name": "ten_runtime_python",
+      "version": "0.11"
+    }
+  ],
+  "package": {
+    "include": [
+      "manifest.json",
+      "property.json",
+      "**.py",
+      "README.md",
+      "pyproject.toml",
+      "requirements.txt"
+    ]
+  },
+  "api": {
+    "property": {
+      "properties": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "api_key": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "eot_threshold": {
+              "type": "float64"
+            },
+            "min_silence_ms": {
+              "type": "int64"
+            },
+            "eot_timeout_ms": {
+              "type": "int64"
+            }
+          }
+        },
+        "transcript_timeout_ms": {
+          "type": "int64"
+        },
+        "fallback_timeout_ms": {
+          "type": "int64"
+        }
+      }
+    },
+    "audio_frame_in": [
+      {
+        "name": "pcm_frame"
+      }
+    ],
+    "cmd_in": [
+      {
+        "name": "flush"
+      }
+    ],
+    "cmd_out": [
+      {
+        "name": "flush"
+      }
+    ],
+    "data_in": [
+      {
+        "name": "text_data",
+        "property": {
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "is_final": {
+              "type": "bool"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      {
+        "name": "agent_text",
+        "property": {
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "data_out": [
+      {
+        "name": "text_data",
+        "property": {
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "is_final": {
+              "type": "bool"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      {
+        "name": "asr_finalize",
+        "property": {
+          "properties": {
+            "finalize_id": {
+              "type": "string"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "test": "tests/bin/start"
+  }
+}

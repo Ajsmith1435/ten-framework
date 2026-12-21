@@ -10,6 +10,15 @@ A voice assistant enhanced with AI-powered turn detection using a fine-tuned LLM
 - **Better interruption handling** - Distinguishes between pauses and completion
 - **Context-aware decisions** - Uses LLM reasoning rather than simple audio thresholds
 
+## Choosing a Graph
+
+| Graph | Turn detection | Decides from | Needs |
+|-------|----------------|--------------|-------|
+| `voice_assistant` (default) | TEN Turn Detection | The transcript | A Cerebrium deployment |
+| `voice_assistant_sprag_turns` | [Sprag Turns](https://sprag.ai/models/sprag-turns) | The caller's audio and the agent's last words | `SPRAG_API_KEY`, no deployment |
+
+Select the graph in the playground. For `voice_assistant_sprag_turns`, skip the Cerebrium setup below and see the [extension README](../../ten_packages/extension/sprag_turn_detection_python/README.md) for its settings.
+
 ## Prerequisites
 
 ### 1. Cerebrium Account Setup
@@ -83,6 +92,9 @@ ELEVENLABS_TTS_KEY=your_elevenlabs_api_key_here
 # Turn Detection (required - from Cerebrium deployment)
 TTD_BASE_URL=https://api.cortex.cerebrium.ai/v4/p-xxxxx/ten-turn-detection-project/run
 TTD_API_KEY=your_cerebrium_api_key_here
+
+# Sprag Turns (only for the voice_assistant_sprag_turns graph)
+SPRAG_API_KEY=your_sprag_api_key_here
 
 # Optional
 WEATHERAPI_API_KEY=your_weather_api_key_here  # for weather tool

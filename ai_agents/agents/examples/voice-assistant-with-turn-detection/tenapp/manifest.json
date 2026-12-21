@@ -146,6 +146,9 @@
     },
     {
       "path": "../../../ten_packages/extension/ten_turn_detection"
+    },
+    {
+      "path": "../../../ten_packages/extension/sprag_turn_detection_python"
     }
   ],
   "scripts": {
