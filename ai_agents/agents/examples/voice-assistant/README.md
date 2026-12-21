@@ -23,6 +23,7 @@ A configurable voice assistant with real-time conversation capabilities using Ag
 4. **TTS Provider**: choose the graph you want to run
    - `ELEVENLABS_TTS_KEY` for the default `voice_assistant` graph or `voice_assistant_xai_asr`
    - `GRADIUM_API_KEY` for `voice_assistant_gradium`
+   - `SPRAG_API_KEY` for `voice_assistant_sprag_tts`
    - `XAI_API_KEY` for `voice_assistant_xai_tts` or `voice_assistant_xai_full`
 
 5. **Optional Jev routing graph**: `voice_assistant_jev_router` needs
@@ -39,6 +40,8 @@ A configurable voice assistant with real-time conversation capabilities using Ag
    - `ELEVENLABS_TTS_KEY` - Your ElevenLabs API key (required)
 - **Gradium Account**: Get credentials from [Gradium](https://gradium.ai/)
    - `GRADIUM_API_KEY` - Your Gradium API key (required for the Gradium TTS graph)
+- **Sprag Account**: Get credentials from [Sprag](https://sprag.ai/app/api-keys)
+   - `SPRAG_API_KEY` - Your Sprag API key (required for the Sprag TTS graph)
 - **xAI Account**: Get credentials from [xAI Console](https://console.x.ai/)
    - `XAI_API_KEY` - Your xAI Voice API key (required for xAI STT/TTS graphs)
 
@@ -77,6 +80,9 @@ ELEVENLABS_TTS_KEY=your_elevenlabs_api_key_here
 
 # Gradium (required for the Gradium TTS graph)
 GRADIUM_API_KEY=your_gradium_api_key_here
+
+# Sprag (required for the Sprag TTS graph)
+SPRAG_API_KEY=your_sprag_api_key_here
 
 # xAI (required for xAI speech-to-text and/or text-to-speech graphs)
 XAI_API_KEY=your_xai_api_key_here

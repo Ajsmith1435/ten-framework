@@ -100,6 +100,12 @@ HOOKS = {
         "client",
         "wss://router.speko.dev/v1/tts/stream",
     ),
+    "sprag_tts_python": (
+        "sprag",
+        "SpragObserver",
+        "sprag_tts",
+        "wss://api.sprag.ai/v1/audio/speech",
+    ),
 }
 
 
@@ -111,6 +117,7 @@ CONFIGS = {
     "minimax_tts_websocket_duplex": ("MinimaxTTSWebsocketDuplexConfig", "url"),
     "soul_tts_python": ("SoulTTSWebsocketConfig", "url"),
     "speko_tts2_python": ("SpekoTTS2Config", "base_url"),
+    "sprag_tts_python": ("SpragTTSConfig", "url"),
 }
 
 
