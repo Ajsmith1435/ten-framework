@@ -1,0 +1,9 @@
+{
+  "params": {
+    "api_key": "${env:SPRAG_API_KEY|}",
+    "base_url": "https://api.sprag.ai/v1",
+    "model": "spev",
+    "timeout_ms": 2500
+  },
+  "audio_buffer_ms": 30000
+}
