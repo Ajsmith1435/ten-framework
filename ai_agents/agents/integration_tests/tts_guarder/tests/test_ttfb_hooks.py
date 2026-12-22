@@ -12,6 +12,7 @@ from .ttfb_hooks.bytedance_duplex import ByteDanceDuplexObserver
 from .ttfb_hooks.minimax import MiniMaxObserver
 from .ttfb_hooks.soul import SoulObserver
 from .ttfb_hooks.speko import SpekoObserver
+from .ttfb_hooks.sprag import SpragObserver
 from .test_soul_ttfb_reference import gateway_frame
 
 
@@ -46,6 +47,20 @@ def wire(mode, context, audio=False, empty=False):
         if audio:
             return pcm
         return json.dumps({"type": "input.append", "text": text})
+    if mode == "sprag":
+        if audio:
+            return json.dumps(
+                {
+                    "type": "response.output_audio.delta",
+                    "delta": "" if empty else "AQA=",
+                }
+            )
+        return json.dumps(
+            {
+                "type": "conversation.item.create",
+                "item": {"content": [{"type": "input_text", "text": text}]},
+            }
+        )
     if mode == "bytedance-duplex":
         return duplex(
             352 if audio else 200,
@@ -88,6 +103,7 @@ def wire(mode, context, audio=False, empty=False):
         ("minimax-duplex", MiniMaxObserver),
         ("soul", SoulObserver),
         ("speko", SpekoObserver),
+        ("sprag", SpragObserver),
     ],
 )
 def test_hook_times_only_first_text_and_nonempty_audio(
@@ -150,6 +166,7 @@ def test_context_does_not_cross_requests(monkeypatch, mode, observer_class):
         ("minimax-duplex", "minimax_tts_websocket_duplex", "minimax_tts"),
         ("soul", "soul_tts_python", "soul_tts"),
         ("speko", "speko_tts2_python", "client"),
+        ("sprag", "sprag_tts_python", "sprag_tts"),
     ],
 )
 def test_hook_installs_on_transport_and_restores(
@@ -248,6 +265,7 @@ async def _transport_scenario(monkeypatch, mode, extension, filename):
         ("minimax-duplex", MiniMaxObserver),
         ("soul", SoulObserver),
         ("speko", SpekoObserver),
+        ("sprag", SpragObserver),
     ],
 )
 def test_hook_defers_decode_and_retains_first_audio_arrival(
@@ -356,4 +374,41 @@ def test_speko_old_connection_audio_cannot_complete_new_request(monkeypatch):
     assert reference.elapsed_ms("new") is None
     now[0] = 20_000_000
     connection.observe_receive(wire("speko", "new", audio=True))
+    assert reference.elapsed_ms("new") == 20
+
+
+def test_sprag_hook_ignores_session_and_response_events(monkeypatch):
+    now = [0]
+    monkeypatch.setattr("tests.ttfb_hooks.base.time.monotonic_ns", lambda: now[0])
+    reference = TTFBReference()
+    observer = SpragObserver(reference)
+    reference.begin_request("request")
+    observer.observe_send(json.dumps({"type": "session.update", "session": {}}))
+    now[0] = 10_000_000
+    observer.observe_send(wire("sprag", "request"))
+    observer.observe_send(json.dumps({"type": "response.create"}))
+    now[0] = 20_000_000
+    observer.observe_receive(json.dumps({"type": "response.created"}))
+    assert reference.elapsed_ms("request") is None
+    now[0] = 45_000_000
+    observer.observe_receive(wire("sprag", "request", audio=True))
+    observer.observe_receive(json.dumps({"type": "response.done"}))
+    assert reference.elapsed_ms("request") == 35
+
+
+def test_sprag_old_connection_audio_cannot_complete_new_request(monkeypatch):
+    now = [0]
+    monkeypatch.setattr("tests.ttfb_hooks.base.time.monotonic_ns", lambda: now[0])
+    reference = TTFBReference()
+    old_connection = SpragObserver(reference)
+    reference.begin_request("old")
+    old_connection.observe_send(wire("sprag", "old"))
+    reference.begin_request("new")
+    connection = SpragObserver(reference)
+    connection.observe_send(wire("sprag", "new"))
+    now[0] = 10_000_000
+    old_connection.observe_receive(wire("sprag", "old", audio=True))
+    assert reference.elapsed_ms("new") is None
+    now[0] = 20_000_000
+    connection.observe_receive(wire("sprag", "new", audio=True))
     assert reference.elapsed_ms("new") == 20
