@@ -51,10 +51,21 @@ CASES = [
         {"params": {"api_key": "k", "base_url": "http://127.0.0.1:8080"}},
         "ws://127.0.0.1:8080/v1/tts/stream",
     ),
+    (
+        "sprag_tts_python",
+        {
+            "url": "wss://top.test/ws",
+            "params": {"api_key": "k", "url": "wss://nested.test/ws"},
+        },
+        "wss://top.test/ws",
+    ),
 ]
 
 # Normalization of these extensions also validates a required credential.
-MINIMAL_CONFIGS = {"speko_tts2_python": {"params": {"api_key": "k"}}}
+MINIMAL_CONFIGS = {
+    "speko_tts2_python": {"params": {"api_key": "k"}},
+    "sprag_tts_python": {"params": {"api_key": "k"}},
+}
 
 
 @pytest.mark.parametrize("vendor,config,expected", CASES)

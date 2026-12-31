@@ -205,3 +205,18 @@ so the default-endpoint test supplies a placeholder. The extension reports TTFB
 from just before the `input.append` send to the first audio frame, rounded to
 the nearest millisecond, to stay within the 1 ms reference tolerance. The live
 sequential-request run for Speko has not been recorded here yet.
+
+## Sprag hook
+
+As of: 2026-12-21
+
+`sprag_tts_python` registers `ttfb_hooks/sprag.py` (`SpragObserver`) on the
+extension's `sprag_tts` module. Text is the first `conversation.item.create`
+with non-whitespace text; audio is the first `response.output_audio.delta` with
+a nonempty delta on that connection. `session.update`, `response.create`,
+`response.created` and `response.done` are excluded. The extension speaks one
+response at a time per session, so audio follows the connection's active text
+request, and a previous connection's audio cannot complete a new request.
+
+The adapter supplies no word timestamps, so no subtitle alignment hook applies.
+The live sequential-request run for Sprag has not been recorded here yet.

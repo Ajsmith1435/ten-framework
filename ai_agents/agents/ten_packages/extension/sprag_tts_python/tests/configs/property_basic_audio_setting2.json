@@ -1,0 +1,10 @@
+{
+  "dump": true,
+  "dump_path": "./dump/",
+  "params": {
+    "api_key": "${env:SPRAG_API_KEY}",
+    "model": "chorus",
+    "voice": "marin",
+    "sample_rate": 16000
+  }
+}
