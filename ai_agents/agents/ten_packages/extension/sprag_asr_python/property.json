@@ -1,0 +1,7 @@
+{
+  "params": {
+    "api_key": "${env:SPRAG_API_KEY|}",
+    "model": "",
+    "language": ""
+  }
+}
