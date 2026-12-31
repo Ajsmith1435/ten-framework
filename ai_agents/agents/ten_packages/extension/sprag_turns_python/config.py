@@ -28,7 +28,7 @@ class SpragTurnsParams(BaseModel):
 
 
 class SpragTurnsConfig(BaseModel):
-    params: SpragTurnsParams = Field(default_factory=SpragTurnsParams)
+    params: SpragTurnsParams = SpragTurnsParams()
     # How long an ended turn waits for the rest of its transcript.
     transcript_timeout_ms: int = Field(default=800, gt=0)
     # How long a final transcript waits when the model has no turn open.
