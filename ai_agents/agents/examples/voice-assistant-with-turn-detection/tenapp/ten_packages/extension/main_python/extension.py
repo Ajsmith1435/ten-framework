@@ -70,6 +70,7 @@ class MainControlExtension(AsyncExtension):
         self._rtc_user_count += 1
         if self._rtc_user_count == 1 and self.config and self.config.greeting:
             await self._send_to_tts(self.config.greeting, True)
+            await self._send_agent_text(self.config.greeting)
             await self._send_transcript(
                 "assistant", self.config.greeting, True, 100
             )
@@ -119,6 +120,8 @@ class MainControlExtension(AsyncExtension):
             )
             for s in sentences:
                 await self._send_to_tts(s, False)
+        elif event.is_final and event.type == "message":
+            await self._send_agent_text(event.text)
 
         await self._send_transcript(
             "assistant",
@@ -223,6 +226,14 @@ class MainControlExtension(AsyncExtension):
                 "is_final": final,
                 "metadata": self._current_metadata(),
             },
+        )
+
+    async def _send_agent_text(self, text: str):
+        """
+        Tells turn detection what the agent said, as context for the reply.
+        """
+        await _send_data(
+            self.ten_env, "agent_text", "turn_detection", {"text": text}
         )
 
     async def _interrupt(self):
