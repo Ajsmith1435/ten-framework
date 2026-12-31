@@ -16,7 +16,7 @@
       }
     }
   },
-  "tags": ["python", "sprag", "turn-detection"],
+  "tags": ["python", "sprag", "turn_detection"],
   "dependencies": [
     {
       "type": "system",
