@@ -54,17 +54,22 @@ class SpragTTSExtension(AsyncTTS2BaseExtension):
         self._reopened = False
         self._stopped = False
         self._recorder: PCMWriter | None = None
-        self._reset_request()
-
-    def _reset_request(self) -> None:
+        # State of the current request.
         self._audio_start_at: float | None = None
         self._ttfb_sent = False
         # PCM bytes that left as whole frames.
         self._audio_bytes = 0
         # The request's terminal event was sent.
         self._ended = False
-        # The first failure of a chunk whose text is missing from the audio.
+        # The latest failure of a chunk whose text is missing from the audio.
         self._chunk_error: ModuleError | None = None
+
+    def _reset_request(self) -> None:
+        self._audio_start_at = None
+        self._ttfb_sent = False
+        self._audio_bytes = 0
+        self._ended = False
+        self._chunk_error = None
 
     # === Lifecycle ===
     async def on_init(self, ten_env: AsyncTenEnv) -> None:
@@ -231,6 +236,8 @@ class SpragTTSExtension(AsyncTTS2BaseExtension):
                 self.current_task = None
 
     async def _request_tts(self, t: TTSTextInput) -> None:
+        if self._stopped:
+            return  # queued text must not end a cut-off request as complete
         if t.request_id != self.current_request_id:
             await self._begin_request(t.request_id)
         elif self._ended:

@@ -281,7 +281,10 @@ async def test_stop_while_speaking():
     sprag = FakeSprag()
     sprag.script["long"] = [("audio", pcm(50)), ("hold",)]
     async with running(sprag) as tts:
-        await tts.say("long")
+        await tts.say("long", end=False)
+        await tts.say("", end=True)
         await tts.until(lambda: tts.ten_env.pcm())
+    (end,) = tts.ten_env.named("tts_audio_end")
+    assert end["reason"] == TTSAudioEndReason.INTERRUPTED
     assert tts.extension.client is None
     assert not tts.extension._background

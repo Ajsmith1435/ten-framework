@@ -19,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from ten_ai_base.struct import TTSTextInput  # noqa: E402
 from ten_runtime import Data  # noqa: E402
-from sprag_tts_python.extension import SpragTTSExtension  # noqa: E402
 
 # 24 kHz mono PCM16 is 48 bytes per millisecond.
 MS = 48
@@ -209,6 +208,10 @@ class Harness:
 
 @asynccontextmanager
 async def running(sprag=None, *, start=True, **properties):
+    # The guarder loads this file too. Importing the extension at the top would
+    # register it there a second time, under another module name.
+    from sprag_tts_python.extension import SpragTTSExtension
+
     sprag = sprag or FakeSprag()
     async with websockets.serve(
         sprag.serve, "127.0.0.1", 0, process_request=sprag.upgrade
